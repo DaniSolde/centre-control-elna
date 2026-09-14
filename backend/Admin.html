@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ELNA · Panell docent</title>
+  <style>
+    :root{color-scheme:dark;--bg:#050b11;--panel:#0a1720;--panel2:#0e202c;--line:rgba(137,186,210,.19);--line2:rgba(137,186,210,.35);--ink:#edf7ff;--muted:#91a8b5;--orange:#ff9b2f;--cyan:#57d8e7;--green:#55d99a;--red:#ff7474;--blue:#6baeff;--r:15px}
+    *{box-sizing:border-box}html{background:var(--bg)}body{min-width:320px;min-height:100vh;margin:0;color:var(--ink);background:radial-gradient(circle at 80% -10%,rgba(52,130,158,.15),transparent 34rem),var(--bg);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{color:inherit;cursor:pointer}button:disabled{cursor:not-allowed;opacity:.45}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(87,216,231,.5);outline-offset:2px}
+    .login-view{display:grid;min-height:100vh;padding:20px;place-items:center}.login-card{width:min(430px,100%);padding:30px;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(145deg,#102532,#08131b);box-shadow:0 30px 90px rgba(0,0,0,.55)}.mark{display:grid;width:48px;height:48px;place-items:center;border-radius:13px;color:#071018;background:var(--orange);font-weight:950}.eyebrow{margin:20px 0 5px;color:var(--orange);font-size:.75rem;font-weight:900;letter-spacing:.17em}.login-card h1{margin:0;font-size:2rem;line-height:1.05}.login-card p{color:var(--muted)}
+    .field{display:grid;gap:6px;margin:12px 0}.field span,.field-label{color:#c4d4dc;font-size:.76rem;font-weight:800}.control{width:100%;padding:11px 12px;border:1px solid var(--line2);border-radius:9px;color:var(--ink);background:#06121a}.control::placeholder{color:#617986}textarea.control{min-height:84px;resize:vertical}.form-error{min-height:22px;color:var(--red);font-size:.8rem}
+    .primary,.secondary,.danger,.ghost{padding:10px 14px;border:1px solid transparent;border-radius:9px;font-weight:820}.primary{color:#071018;background:linear-gradient(135deg,#ffbd58,var(--orange))}.secondary{border-color:var(--line2);background:rgba(255,255,255,.035)}.danger{border-color:rgba(255,116,116,.36);color:var(--red);background:rgba(255,116,116,.07)}.ghost{padding:7px 9px;border-color:var(--line);color:var(--muted);background:transparent}.full{width:100%}.button-row{display:flex;flex-wrap:wrap;gap:8px}
+    .admin-view[hidden],.login-view[hidden]{display:none}.topbar{position:sticky;z-index:20;top:0;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:70px;padding:10px clamp(15px,3vw,42px);border-bottom:1px solid var(--line);background:rgba(5,11,17,.91);backdrop-filter:blur(16px)}.brand{display:flex;align-items:center;gap:11px}.brand .mark{width:38px;height:38px;border-radius:10px}.brand span{display:flex;flex-direction:column;line-height:1.05}.brand small{color:var(--muted);font-size:.75rem;font-weight:850;letter-spacing:.12em}.brand strong{margin-top:5px;font-size:.9rem;letter-spacing:.07em}.top-actions{display:flex;gap:7px}
+    .shell{width:min(1480px,calc(100% - 30px));margin:0 auto;padding:34px 0 70px}.dashboard-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}.dashboard-heading h1{margin:4px 0 0;font-size:clamp(2rem,4vw,3.8rem);line-height:1;letter-spacing:-.05em}.updated{color:var(--muted);font-size:.78rem}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:24px}.stat{padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}.stat span{display:block;color:var(--muted);font-size:.75rem;font-weight:850;letter-spacing:.09em}.stat strong{display:block;margin-top:5px;font-size:1.65rem}.stat.pending strong{color:var(--orange)}
+    .tabs{display:flex;gap:5px;margin-bottom:18px;padding:5px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.tab{flex:1;min-width:max-content;padding:10px 14px;border:0;border-radius:8px;color:var(--muted);background:transparent;font-weight:800}.tab.active{color:#071018;background:var(--ink)}.panel[hidden]{display:none}.panel{animation:show .25s ease}.panel-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:15px}.panel-heading h2{margin:3px 0 0;font-size:1.7rem;line-height:1.1}.panel-heading p:last-child{max-width:620px;margin:0;color:var(--muted)}
+    .request-list{display:grid;gap:11px}.request-card{display:grid;grid-template-columns:minmax(160px,.7fr) minmax(230px,1.3fr) minmax(220px,1fr);gap:16px;align-items:center;padding:17px;border:1px solid rgba(255,155,47,.26);border-left:4px solid var(--orange);border-radius:var(--r);background:linear-gradient(100deg,rgba(255,155,47,.07),transparent 60%),var(--panel)}.request-team strong,.request-point strong{display:block}.request-team span,.request-point span,.request-meta{color:var(--muted);font-size:.75rem}.request-note{margin-top:6px;color:#c5d4dc;font-size:.85rem}.request-actions{display:grid;gap:8px}.request-actions textarea{min-height:62px}.empty{padding:34px;border:1px dashed var(--line2);border-radius:var(--r);color:var(--muted);text-align:center}
+    .card{padding:19px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}.two-col{display:grid;grid-template-columns:minmax(260px,.7fr) minmax(0,1.3fr);gap:14px}.card h3{margin:0 0 13px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field.wide{grid-column:1/-1}.matrix-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}.matrix{width:100%;min-width:850px;border-collapse:collapse;background:var(--panel)}.matrix th,.matrix td{padding:9px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}.matrix th{position:sticky;top:0;color:var(--muted);background:#0e202b;font-size:.75rem}.matrix th:first-child,.matrix td:first-child{position:sticky;left:0;z-index:2;min-width:140px;text-align:left;background:#0c1b25}.matrix button{width:34px;height:29px;padding:0;border:1px solid var(--line);border-radius:7px;color:var(--muted);background:#142630;font-size:.75rem;font-weight:900}.matrix button.validated{color:#07150f;border-color:var(--green);background:var(--green)}.matrix button.requested{color:#171005;border-color:var(--orange);background:var(--orange)}.matrix button.revision{color:#180707;border-color:var(--red);background:var(--red)}.matrix button.available{color:#071517;border-color:var(--cyan);background:var(--cyan)}
+    .team-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);gap:14px}.team-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.team-item{--team:var(--cyan);display:flex;align-items:center;gap:10px;padding:13px;border:1px solid var(--line);border-left:3px solid var(--team);border-radius:11px;background:var(--panel2);text-align:left}.team-item.inactive{opacity:.5}.team-badge{display:grid;flex:0 0 34px;width:34px;height:34px;place-items:center;border-radius:9px;color:var(--team);background:color-mix(in srgb,var(--team),transparent 88%);font-size:.75rem;font-weight:900}.team-item span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
+    .content-layout{display:grid;grid-template-columns:minmax(250px,.55fr) minmax(0,1.45fr);gap:14px}.content-list{display:grid;gap:7px;max-height:600px;overflow:auto}.content-item{padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.025);text-align:left}.content-item.active{border-color:var(--cyan);background:rgba(87,216,231,.07)}.content-item small{display:block;color:var(--muted)}.content-editor{min-height:400px}.helper{margin:8px 0;color:var(--muted);font-size:.76rem}.status-chip{display:inline-flex;padding:3px 7px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.75rem;font-weight:850}.history{margin-top:25px}.history summary{cursor:pointer;color:var(--muted)}.history-list{display:grid;gap:6px;margin-top:10px}.history-row{display:flex;justify-content:space-between;gap:18px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:.76rem}
+    .toast{position:fixed;z-index:50;right:18px;bottom:18px;max-width:min(420px,calc(100vw - 36px));padding:12px 15px;border:1px solid var(--line2);border-radius:10px;background:#112833;box-shadow:0 20px 60px rgba(0,0,0,.5)}.toast.error{color:#ffd1d1;border-color:rgba(255,116,116,.5)}.toast[hidden]{display:none}.busy{pointer-events:none;opacity:.68}@keyframes show{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+    @media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.request-card{grid-template-columns:1fr 1.2fr}.request-actions{grid-column:1/-1}.two-col,.team-layout,.content-layout{grid-template-columns:1fr}.team-list{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:620px){.topbar{align-items:flex-start}.brand small{display:none}.top-actions .secondary{padding:8px}.dashboard-heading,.panel-heading{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.request-card{grid-template-columns:1fr}.form-grid,.team-list{grid-template-columns:1fr}.field.wide{grid-column:auto}.shell{width:calc(100% - 20px)}.tabs{justify-content:flex-start}.tab{flex:0 0 auto}}
+  </style>
+</head>
+<body>
+  <section class="login-view" id="login-view">
+    <form class="login-card" id="login-form">
+      <div class="mark" aria-hidden="true">E</div>
+      <p class="eyebrow">ACCÉS RESTRINGIT</p>
+      <h1>Panell docent</h1>
+      <p>Gestiona les validacions, el ritme de la classe, els equips i el contingut públic.</p>
+      <label class="field"><span>Contrasenya docent</span><input class="control" id="password" type="password" autocomplete="current-password" required></label>
+      <div class="form-error" id="login-error" role="alert"></div>
+      <button class="primary full" id="login-button" type="submit">Inicia sessió</button>
+    </form>
+  </section>
+
+  <div class="admin-view" id="admin-view" hidden>
+    <header class="topbar">
+      <div class="brand"><div class="mark" aria-hidden="true">E</div><span><small>CENTRE DE CONTROL</small><strong>PANELL DOCENT</strong></span></div>
+      <div class="top-actions"><button class="secondary" id="refresh" type="button">Actualitza</button><button class="danger" id="logout" type="button">Surt</button></div>
+    </header>
+    <main class="shell" id="workspace">
+      <div class="dashboard-heading"><div><p class="eyebrow">MISSIÓ ELNA</p><h1>Quadre de comandament</h1></div><span class="updated" id="updated">—</span></div>
+      <section class="stats" id="stats"></section>
+      <nav class="tabs" aria-label="Seccions del panell">
+        <button class="tab active" type="button" data-tab="requests">Validacions</button>
+        <button class="tab" type="button" data-tab="progress">Progrés i ritme</button>
+        <button class="tab" type="button" data-tab="teams">Equips</button>
+        <button class="tab" type="button" data-tab="content">Contingut</button>
+      </nav>
+
+      <section class="panel" id="panel-requests"><div class="panel-heading"><div><p class="eyebrow">CUA DOCENT</p><h2>Sol·licituds pendents</h2></div><p>La petició només avisa. Tu observes l’evidència i decideixes si el punt queda validat o torna a revisió.</p></div><div class="request-list" id="request-list"></div><details class="history"><summary>Consulta l’historial recent</summary><div class="history-list" id="request-history"></div></details></section>
+
+      <section class="panel" id="panel-progress" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">RITME DE LA CLASSE</p><h2>Referència i progrés</h2></div><p>La referència general i l’estat real dels equips són independents.</p></div>
+        <div class="two-col">
+          <form class="card" id="reference-form"><h3>Punt de referència de la classe</h3><label class="field"><span>Sector</span><select class="control" id="reference-sector"></select></label><label class="field"><span>Fase</span><select class="control" id="reference-phase"></select></label><label class="field"><span>Punt de control</span><select class="control" id="reference-point"></select></label><button class="primary full" type="submit">Publica la referència</button></form>
+          <form class="card" id="progress-form"><h3>Correcció manual d’un equip</h3><div class="form-grid"><label class="field"><span>Equip</span><select class="control" id="progress-team"></select></label><label class="field"><span>Punt</span><select class="control" id="progress-point"></select></label><label class="field"><span>Estat</span><select class="control" id="progress-status"><option value="">Sense estat</option><option value="validated">Validat</option><option value="revision">Cal revisar</option></select></label><label class="field wide"><span>Retorn si cal revisar</span><textarea class="control" id="progress-feedback" maxlength="500"></textarea></label></div><button class="primary" type="submit">Desa el canvi</button><p class="helper">“Sense estat” elimina l’estat oficial del punt sense esborrar cap fila del registre.</p></form>
+        </div>
+        <div class="matrix-wrap" style="margin-top:14px"><table class="matrix" id="progress-matrix"></table></div>
+      </section>
+
+      <section class="panel" id="panel-teams" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">CONFIGURACIÓ</p><h2>Equips</h2></div><button class="primary" id="new-team" type="button">Afegeix un equip</button></div>
+        <div class="team-layout"><div class="team-list" id="team-list"></div><form class="card" id="team-form"><h3 id="team-form-title">Edita l’equip</h3><input id="team-id" type="hidden"><label class="field"><span>Nom públic</span><input class="control" id="team-name" maxlength="80" required></label><div class="form-grid"><label class="field"><span>Color</span><input class="control" id="team-color" type="color" value="#57d8e7"></label><label class="field"><span>Icona curta</span><input class="control" id="team-icon" maxlength="4"></label><label class="field"><span>Ordre</span><input class="control" id="team-order" type="number" min="0"></label><label class="field"><span>Visibilitat</span><select class="control" id="team-active"><option value="true">Actiu</option><option value="false">Inactiu</option></select></label></div><button class="primary full" type="submit">Desa l’equip</button></form></div>
+      </section>
+
+      <section class="panel" id="panel-content" hidden>
+        <div class="panel-heading"><div><p class="eyebrow">ESTRUCTURA DINÀMICA</p><h2>Sectors, fases i punts</h2></div><div class="button-row"><select class="control" id="content-type" aria-label="Tipus de contingut"><option value="sector">Sectors</option><option value="phase">Fases</option><option value="point">Punts de control</option></select><button class="primary" id="new-content" type="button">Afegeix</button></div></div>
+        <div class="content-layout"><div class="card"><div class="content-list" id="content-list"></div></div><form class="card content-editor" id="content-form"><div id="content-fields" class="empty">Selecciona un element o crea’n un de nou.</div></form></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+    'use strict';
+    const TOKEN_KEY = 'elnaTeacherSession';
+    const h = (value) => String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    const byId = id => document.getElementById(id);
+    const sortOrder = (a,b) => Number(a.order||0)-Number(b.order||0);
+    let token = sessionStorage.getItem(TOKEN_KEY) || '';
+    let data = null;
+    let contentSelection = { type:'sector', id:'' };
+    let toastTimer;
+
+    function gas(method, ...args){
+      return new Promise((resolve,reject)=>{
+        const runner=google.script.run.withSuccessHandler(resolve).withFailureHandler(error=>reject(new Error(error?.message||String(error))));
+        runner[method](...args);
+      });
+    }
+    function setBusy(busy){byId('workspace').classList.toggle('busy',busy)}
+    function toast(message,error=false){const node=byId('toast');node.textContent=message;node.className='toast'+(error?' error':'');node.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.hidden=true,4200)}
+    function fail(error){console.error(error);toast(error.message||String(error),true);if(/sessió|iniciar sessió/i.test(error.message||'')) showLogin()}
+    function showLogin(){token='';sessionStorage.removeItem(TOKEN_KEY);data=null;byId('admin-view').hidden=true;byId('login-view').hidden=false;byId('password').focus()}
+    function showAdmin(){byId('login-view').hidden=true;byId('admin-view').hidden=false}
+
+    async function loadState(){
+      if(!token)return showLogin();
+      try{setBusy(true);data=await gas('adminGetState',token);showAdmin();renderAll()}catch(error){fail(error)}finally{setBusy(false)}
+    }
+    function renderAll(){renderStats();renderRequests();renderProgress();renderTeams();renderContent();byId('updated').textContent='Actualitzat '+new Intl.DateTimeFormat('ca-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(data.generatedAt))}
+    function teamName(id){return (data.allTeams.find(x=>x.id===id)||{}).name||id}
+    function pointName(id){const p=data.allPoints.find(x=>x.id===id);return p?`${p.code} · ${p.title}`:id}
+    function statusText(value){return ({pending:'Pendent',resolved:'Resolta',validated:'Validat',revision:'Cal revisar',dismissed:'Descartada',requested:'Sol·licitada',active:'Actiu',locked:'Bloquejat',completed:'Completat',hidden:'Ocult'})[value]||value||'Sense estat'}
+
+    function renderStats(){
+      const pending=data.requests.filter(r=>r.status==='pending').length;
+      const activeTeams=data.allTeams.filter(t=>String(t.active)==='true'||t.active===true).length;
+      const validated=data.teams.reduce((n,t)=>n+Object.values(t.progress||{}).filter(p=>p.status==='validated').length,0);
+      byId('stats').innerHTML=`<article class="stat pending"><span>SOL·LICITUDS PENDENTS</span><strong>${pending}</strong></article><article class="stat"><span>EQUIPS ACTIUS</span><strong>${activeTeams}</strong></article><article class="stat"><span>PUNTS VALIDATS</span><strong>${validated}</strong></article><article class="stat"><span>REFERÈNCIA ACTUAL</span><strong style="font-size:1rem">${h(pointName(data.reference.pointId))}</strong></article>`;
+    }
+    function renderRequests(){
+      const pending=data.requests.filter(r=>r.status==='pending');
+      byId('request-list').innerHTML=pending.length?pending.map(r=>`<article class="request-card"><div class="request-team"><span>EQUIP</span><strong>${h(teamName(r.teamId))}</strong><div class="request-meta">${formatDate(r.createdAt)}</div></div><div class="request-point"><span>PUNT SOL·LICITAT</span><strong>${h(pointName(r.pointId))}</strong>${r.note?`<div class="request-note">“${h(r.note)}”</div>`:''}</div><div class="request-actions"><textarea class="control" id="feedback-${h(r.requestId)}" maxlength="500" placeholder="Retorn opcional; recomanat si cal revisar"></textarea><div class="button-row"><button class="primary" data-resolve="validated" data-request="${h(r.requestId)}">Valida</button><button class="secondary" data-resolve="revision" data-request="${h(r.requestId)}">Cal revisar</button><button class="ghost" data-resolve="dismissed" data-request="${h(r.requestId)}">Descarta</button></div></div></article>`).join(''):'<div class="empty">No hi ha sol·licituds pendents.</div>';
+      byId('request-history').innerHTML=data.requests.filter(r=>r.status!=='pending').slice(0,30).map(r=>`<div class="history-row"><span>${h(teamName(r.teamId))} · ${h(pointName(r.pointId))}</span><span>${h(statusText(r.resolution))} · ${formatDate(r.resolvedAt)}</span></div>`).join('')||'<div class="empty">Encara no hi ha historial.</div>';
+    }
+
+    function renderProgress(){
+      fillSelect('reference-sector',data.allSectors,data.reference.sectorId,x=>`${x.code} · ${x.title}`);
+      updateReferencePhaseOptions(false);
+      fillSelect('progress-team',data.allTeams.filter(t=>String(t.active)==='true'||t.active===true),byId('progress-team').value,x=>x.name);
+      const currentSector=data.mission.currentSectorId;
+      const phaseIds=data.allPhases.filter(p=>p.sectorId===currentSector).map(p=>p.id);
+      fillSelect('progress-point',data.allPoints.filter(p=>phaseIds.includes(p.phaseId)).sort(sortOrder),byId('progress-point').value,x=>`${x.code} · ${x.title}`);
+      renderMatrix();
+    }
+    function updateReferencePhaseOptions(preserve=true){
+      const sectorId=byId('reference-sector').value||data.reference.sectorId;
+      fillSelect('reference-phase',data.allPhases.filter(p=>p.sectorId===sectorId).sort(sortOrder),preserve?byId('reference-phase').value:data.reference.phaseId,x=>`${x.code} · ${x.title}`);
+      updateReferencePointOptions(preserve);
+    }
+    function updateReferencePointOptions(preserve=true){
+      const phaseId=byId('reference-phase').value;
+      fillSelect('reference-point',data.allPoints.filter(p=>p.phaseId===phaseId).sort(sortOrder),preserve?byId('reference-point').value:data.reference.pointId,x=>`${x.code} · ${x.title}`);
+    }
+    function fillSelect(id,items,selected,label){const node=byId(id);node.innerHTML=items.map(item=>`<option value="${h(item.id)}">${h(label(item))}</option>`).join('');if(items.some(x=>x.id===selected))node.value=selected}
+    function publicTeam(id){return data.teams.find(t=>t.id===id)||{progress:{}}}
+    function inferStates(team,points){const output=[];for(const point of points){const explicit=(team.progress||{})[point.id]?.status;const phase=data.allPhases.find(x=>x.id===point.phaseId);let status='locked';if(['validated','requested','revision'].includes(explicit))status=explicit;else if(point.status!=='locked'&&phase?.status!=='locked'&&output.every(x=>x.status==='validated'))status='available';output.push({point,status})}return output}
+    function renderMatrix(){
+      const currentSector=data.mission.currentSectorId;
+      const phaseIds=data.allPhases.filter(p=>p.sectorId===currentSector&&p.status!=='hidden').map(p=>p.id);
+      const points=data.allPoints.filter(p=>phaseIds.includes(p.phaseId)&&p.status!=='hidden').sort(sortOrder);
+      const teams=data.allTeams.filter(t=>String(t.active)==='true'||t.active===true).sort(sortOrder);
+      const head=`<thead><tr><th>Equip</th>${points.map(p=>`<th title="${h(p.title)}">${h(p.code)}</th>`).join('')}</tr></thead>`;
+      const body=teams.map(team=>{const states=inferStates(publicTeam(team.id),points);return `<tr><td>${h(team.name)}</td>${states.map(s=>`<td><button class="${h(s.status)}" data-matrix-team="${h(team.id)}" data-matrix-point="${h(s.point.id)}" title="${h(statusText(s.status))}">${h(({validated:'✓',requested:'…',revision:'!',available:'→',locked:'·'})[s.status]||'·')}</button></td>`).join('')}</tr>`}).join('');
+      byId('progress-matrix').innerHTML=head+`<tbody>${body}</tbody>`;
+    }
+
+    function renderTeams(){
+      const teams=data.allTeams.sort(sortOrder);
+      byId('team-list').innerHTML=teams.map(t=>`<button type="button" class="team-item ${String(t.active)==='true'||t.active===true?'':'inactive'}" style="--team:${h(t.color)}" data-team="${h(t.id)}"><span class="team-badge">${h(t.icon)}</span><span>${h(t.name)}</span></button>`).join('')||'<div class="empty">No hi ha equips.</div>';
+      if(!byId('team-id').value&&teams[0])editTeam(teams[0].id);
+    }
+    function editTeam(id){const t=data.allTeams.find(x=>x.id===id);if(!t)return;byId('team-form-title').textContent='Edita '+t.name;byId('team-id').value=t.id;byId('team-name').value=t.name;byId('team-color').value=t.color||'#57d8e7';byId('team-icon').value=t.icon||'';byId('team-order').value=t.order||0;byId('team-active').value=String(t.active==='true'||t.active===true)}
+    function newTeam(){byId('team-form').reset();byId('team-form-title').textContent='Nou equip';byId('team-id').value='';byId('team-color').value='#57d8e7';byId('team-active').value='true';byId('team-name').focus()}
+
+    function contentItems(){return contentSelection.type==='sector'?data.allSectors:contentSelection.type==='phase'?data.allPhases:data.allPoints}
+    function renderContent(){
+      const items=contentItems().sort(sortOrder);if(!items.some(x=>x.id===contentSelection.id))contentSelection.id=items[0]?.id||'';
+      byId('content-type').value=contentSelection.type;
+      byId('content-list').innerHTML=items.map(item=>`<button type="button" class="content-item ${item.id===contentSelection.id?'active':''}" data-content="${h(item.id)}"><strong>${h(item.code||item.id)} · ${h(item.title||'Sense títol')}</strong><small>${h(statusText(item.status))}</small></button>`).join('')||'<div class="empty">Encara no hi ha elements.</div>';
+      renderContentForm(contentSelection.id?items.find(x=>x.id===contentSelection.id):null);
+    }
+    function renderContentForm(item){
+      const type=contentSelection.type;const isNew=!item;const id=item?.id||'';
+      if(type==='sector')byId('content-fields').innerHTML=`<h3>${isNew?'Nou sector':'Edita el sector'}</h3><input name="id" type="hidden" value="${h(id)}"><div class="form-grid"><label class="field"><span>Codi curt</span><input class="control" name="code" value="${h(item?.code||'')}"></label><label class="field"><span>Ordre</span><input class="control" name="order" type="number" min="0" value="${h(item?.order??'')}"></label><label class="field wide"><span>Títol</span><input class="control" name="title" required maxlength="100" value="${h(item?.title||'')}"></label><label class="field wide"><span>Resum</span><textarea class="control" name="summary">${h(item?.summary||'')}</textarea></label><label class="field wide"><span>Objectiu</span><textarea class="control" name="objective">${h(item?.objective||'')}</textarea></label><label class="field"><span>Estat</span>${statusSelect(item?.status)}</label><label class="field"><span>Posició X al mapa (%)</span><input class="control" name="x" type="number" min="0" max="100" value="${h(item?.x??50)}"></label><label class="field"><span>Posició Y al mapa (%)</span><input class="control" name="y" type="number" min="0" max="100" value="${h(item?.y??50)}"></label></div><button class="primary" type="submit">Desa el sector</button>`;
+      if(type==='phase')byId('content-fields').innerHTML=`<h3>${isNew?'Nova fase':'Edita la fase'}</h3><input name="id" type="hidden" value="${h(id)}"><div class="form-grid"><label class="field"><span>Sector</span><select class="control" name="sectorId">${options(data.allSectors,item?.sectorId)}</select></label><label class="field"><span>Codi curt</span><input class="control" name="code" value="${h(item?.code||'')}"></label><label class="field wide"><span>Títol</span><input class="control" name="title" required value="${h(item?.title||'')}"></label><label class="field wide"><span>Subtítol</span><textarea class="control" name="subtitle">${h(item?.subtitle||'')}</textarea></label><label class="field"><span>Estat</span>${statusSelect(item?.status)}</label><label class="field"><span>Color</span><select class="control" name="color"><option value="orange" ${item?.color==='orange'?'selected':''}>Taronja</option><option value="blue" ${item?.color==='blue'?'selected':''}>Blau</option><option value="green" ${item?.color==='green'?'selected':''}>Verd</option></select></label><label class="field"><span>Ordre</span><input class="control" name="order" type="number" min="0" value="${h(item?.order??'')}"></label></div><button class="primary" type="submit">Desa la fase</button>`;
+      if(type==='point')byId('content-fields').innerHTML=`<h3>${isNew?'Nou punt de control':'Edita el punt de control'}</h3><input name="id" type="hidden" value="${h(id)}"><div class="form-grid"><label class="field"><span>Fase</span><select class="control" name="phaseId">${options(data.allPhases,item?.phaseId)}</select></label><label class="field"><span>Codi curt</span><input class="control" name="code" value="${h(item?.code||'')}"></label><label class="field wide"><span>Títol</span><input class="control" name="title" required value="${h(item?.title||'')}"></label><label class="field wide"><span>Incidència ELNA</span><textarea class="control" name="incident">${h(item?.incident||'')}</textarea></label><label class="field wide"><span>Objectiu tècnic</span><textarea class="control" name="objective">${h(item?.objective||'')}</textarea></label><label class="field wide"><span>Evidència d’equip</span><textarea class="control" name="teamEvidence">${h(item?.teamEvidence||'')}</textarea></label><label class="field wide"><span>Evidència individual / quadern de bord</span><textarea class="control" name="individualEvidence">${h(item?.individualEvidence||'')}</textarea></label><label class="field wide"><span>Checks, un per línia</span><textarea class="control" name="checks" style="min-height:150px">${h((item?.checks||[]).join('\n'))}</textarea></label><label class="field"><span>Estat</span>${statusSelect(item?.status)}</label><label class="field"><span>Ordre</span><input class="control" name="order" type="number" min="0" value="${h(item?.order??'')}"></label></div><button class="primary" type="submit">Desa el punt</button>`;
+    }
+    function statusSelect(value){return `<select class="control" name="status"><option value="hidden" ${value==='hidden'?'selected':''}>Ocult</option><option value="locked" ${!value||value==='locked'?'selected':''}>Bloquejat</option><option value="active" ${value==='active'?'selected':''}>Actiu</option><option value="completed" ${value==='completed'?'selected':''}>Completat</option></select>`}
+    function options(items,selected){return items.sort(sortOrder).map(x=>`<option value="${h(x.id)}" ${x.id===selected?'selected':''}>${h(x.code||x.id)} · ${h(x.title)}</option>`).join('')}
+    function formObject(form){const out={};new FormData(form).forEach((value,key)=>out[key]=value);return out}
+    function newContent(){contentSelection.id='';renderContentForm(null);byId('content-fields').querySelector('input:not([type=hidden]),select')?.focus()}
+
+    async function mutate(method,...args){try{setBusy(true);data=await gas(method,token,...args);renderAll();toast('Canvi desat i publicat.')}catch(error){fail(error)}finally{setBusy(false)}}
+    function formatDate(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('ca-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(d)}
+
+    function bind(){
+      byId('login-form').addEventListener('submit',async event=>{event.preventDefault();const button=byId('login-button');byId('login-error').textContent='';button.disabled=true;try{const result=await gas('adminLogin',byId('password').value);token=result.token;sessionStorage.setItem(TOKEN_KEY,token);byId('password').value='';await loadState()}catch(error){byId('login-error').textContent=error.message}finally{button.disabled=false}});
+      byId('logout').addEventListener('click',async()=>{try{await gas('adminLogout',token)}catch(_){}showLogin()});
+      byId('refresh').addEventListener('click',loadState);
+      document.querySelector('.tabs').addEventListener('click',event=>{const tab=event.target.closest('[data-tab]');if(!tab)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===tab));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==`panel-${tab.dataset.tab}`)});
+      byId('request-list').addEventListener('click',event=>{const button=event.target.closest('[data-resolve]');if(!button)return;const decision=button.dataset.resolve;if(decision==='dismissed'&&!confirm('Vols descartar aquesta sol·licitud sense validar-la?'))return;const feedback=byId(`feedback-${button.dataset.request}`)?.value||'';mutate('adminResolveRequest',button.dataset.request,decision,feedback)});
+      byId('reference-sector').addEventListener('change',()=>updateReferencePhaseOptions(false));byId('reference-phase').addEventListener('change',()=>updateReferencePointOptions(false));
+      byId('reference-form').addEventListener('submit',event=>{event.preventDefault();mutate('adminSetReference',byId('reference-sector').value,byId('reference-phase').value,byId('reference-point').value)});
+      byId('progress-form').addEventListener('submit',event=>{event.preventDefault();mutate('adminSetProgress',byId('progress-team').value,byId('progress-point').value,byId('progress-status').value,byId('progress-feedback').value)});
+      byId('progress-matrix').addEventListener('click',event=>{const button=event.target.closest('[data-matrix-team]');if(!button)return;byId('progress-team').value=button.dataset.matrixTeam;byId('progress-point').value=button.dataset.matrixPoint;byId('progress-form').scrollIntoView({behavior:'smooth',block:'center'})});
+      byId('team-list').addEventListener('click',event=>{const item=event.target.closest('[data-team]');if(item)editTeam(item.dataset.team)});byId('new-team').addEventListener('click',newTeam);
+      byId('team-form').addEventListener('submit',event=>{event.preventDefault();mutate('adminSaveTeam',{id:byId('team-id').value,name:byId('team-name').value,color:byId('team-color').value,icon:byId('team-icon').value,order:byId('team-order').value,active:byId('team-active').value==='true'})});
+      byId('content-type').addEventListener('change',event=>{contentSelection={type:event.target.value,id:''};renderContent()});byId('new-content').addEventListener('click',newContent);
+      byId('content-list').addEventListener('click',event=>{const item=event.target.closest('[data-content]');if(!item)return;contentSelection.id=item.dataset.content;renderContent()});
+      byId('content-form').addEventListener('submit',event=>{event.preventDefault();if(!byId('content-fields').querySelector('[name=title]'))return;const object=formObject(event.currentTarget);if(object.checks!==undefined)object.checks=object.checks.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);const method=contentSelection.type==='sector'?'adminSaveSector':contentSelection.type==='phase'?'adminSavePhase':'adminSavePoint';mutate(method,object).then(()=>{contentSelection.id=object.id||contentSelection.id})});
+    }
+    document.addEventListener('DOMContentLoaded',()=>{bind();loadState()});
+  </script>
+</body>
+</html>

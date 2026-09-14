@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131e">
+  <meta name="description" content="Centre de Control de la Missió ELNA: seguiment públic dels sectors, les fases i els punts de control.">
+  <title>Centre de Control · Missió ELNA</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Salta al contingut</a>
+
+  <header class="topbar">
+    <button class="brand" id="brand-home" type="button" aria-label="Obre el sector actiu">
+      <span class="brand-mark" aria-hidden="true">E</span>
+      <span class="brand-copy"><small>CENTRE DE CONTROL</small><strong>MISSIÓ ELNA</strong></span>
+    </button>
+
+    <nav class="primary-nav" aria-label="Navegació principal">
+      <button class="nav-button is-active" type="button" data-view="sector">Sector actiu</button>
+      <button class="nav-button" type="button" data-view="mission">Mapa de la missió</button>
+    </nav>
+
+    <div class="connection-state" id="connection-state" aria-live="polite">
+      <span class="connection-dot"></span>
+      <span id="connection-label">CONNECTANT</span>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="app-view is-active" id="sector-view" aria-labelledby="sector-title">
+      <div class="sector-hero">
+        <div class="sector-hero-image" aria-hidden="true"></div>
+        <div class="sector-hero-overlay" aria-hidden="true"></div>
+        <div class="sector-hero-content">
+          <p class="eyebrow" id="active-sector-code">SECTOR ACTIU 01</p>
+          <h1 id="sector-title">Distribució d’energia</h1>
+          <p id="sector-summary">Cal certificar el bus de 5 V, la llum de la cambra de mostres i la balisa d’estat.</p>
+        </div>
+        <div class="reference-card" id="reference-card">
+          <span>PUNT DE REFERÈNCIA DE LA CLASSE</span>
+          <strong id="reference-title">Carregant...</strong>
+          <small id="reference-phase">—</small>
+        </div>
+      </div>
+
+      <div class="content-shell">
+        <section class="section-block" aria-labelledby="route-title">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">RUTA DEL SECTOR</p>
+              <h2 id="route-title">En quin punt hauríem d’estar?</h2>
+            </div>
+            <p class="section-note">La ruta és comuna. El progrés real de cada equip apareix a sota.</p>
+          </div>
+          <div class="phase-grid" id="phase-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="section-block teams-section" aria-labelledby="teams-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PROGRÉS REAL</p>
+              <h2 id="teams-title">Seguiment dels equips</h2>
+            </div>
+            <div class="section-actions">
+              <button class="icon-button" id="refresh-data" type="button" title="Actualitza les dades" aria-label="Actualitza les dades">
+                <span aria-hidden="true">↻</span>
+              </button>
+              <button class="secondary-button" type="button" data-view="mission">Consulta tota la missió</button>
+            </div>
+          </div>
+
+          <div class="status-legend" aria-label="Llegenda dels estats">
+            <span><i class="status-dot validated"></i>Validat</span>
+            <span><i class="status-dot available"></i>Disponible</span>
+            <span><i class="status-dot requested"></i>Validació sol·licitada</span>
+            <span><i class="status-dot revision"></i>Cal revisar</span>
+            <span><i class="status-dot locked"></i>Bloquejat</span>
+          </div>
+
+          <div class="team-grid" id="team-grid" aria-live="polite"></div>
+
+          <div class="validation-cta">
+            <div>
+              <span>EL VOSTRE TREBALL ESTÀ A PUNT?</span>
+              <strong>Demaneu al Centre de Control que el validi.</strong>
+            </div>
+            <button class="primary-button" id="open-validation" type="button">
+              Sol·licita validació <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="app-view" id="mission-view" aria-labelledby="mission-title" hidden>
+      <div class="mission-intro">
+        <div>
+          <p class="eyebrow">VISIÓ GENERAL</p>
+          <h1 id="mission-title">Missió ELNA</h1>
+          <p id="mission-briefing">ELNA és una estació robòtica autònoma enviada a Mart per estudiar, provar i validar tecnologia abans de futures missions.</p>
+        </div>
+        <button class="primary-button" type="button" data-view="sector">Obre el sector actiu <span aria-hidden="true">→</span></button>
+      </div>
+
+      <div class="mission-layout">
+        <section class="mission-map-card" aria-labelledby="map-title">
+          <div class="map-heading">
+            <div><p class="eyebrow">MAPA OPERATIU</p><h2 id="map-title">Base ELNA</h2></div>
+            <span class="map-counter" id="sector-counter">—</span>
+          </div>
+          <div class="map-frame">
+            <img src="assets/mapa-elna.webp" alt="Vista de l’estació robòtica ELNA sobre la superfície de Mart.">
+            <div class="map-shade" aria-hidden="true"></div>
+            <div id="map-pins"></div>
+          </div>
+          <div class="map-legend">
+            <span><i class="status-dot validated"></i>Validat</span>
+            <span><i class="status-dot requested"></i>Sector actiu</span>
+            <span><i class="status-dot locked"></i>Bloquejat</span>
+          </div>
+        </section>
+
+        <aside class="sector-inspector" id="sector-inspector" aria-live="polite">
+          <p class="eyebrow" id="inspector-code">SECTOR 01</p>
+          <span class="state-pill" id="inspector-status">ACTIU</span>
+          <h2 id="inspector-title">Distribució d’energia</h2>
+          <p id="inspector-summary">—</p>
+          <div class="inspector-meta">
+            <span>OBJECTIU</span>
+            <strong id="inspector-objective">—</strong>
+          </div>
+          <button class="primary-button full-width" id="inspector-action" type="button">Accedeix al sector actiu</button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>MISSIÓ ELNA</strong><span>Tecnologia · 2n d’ESO</span></div>
+    <span id="last-update">Darrera actualització: —</span>
+  </footer>
+
+  <dialog class="modal" id="point-modal" aria-labelledby="point-modal-title">
+    <div class="modal-card wide">
+      <header class="modal-header">
+        <div><p class="eyebrow" id="point-modal-code">PUNT DE CONTROL</p><h2 id="point-modal-title">—</h2></div>
+        <button class="close-button" type="button" data-close="point-modal" aria-label="Tanca">×</button>
+      </header>
+      <div class="point-detail-grid">
+        <div>
+          <section class="detail-callout"><span>INCIDÈNCIA ELNA</span><p id="point-incident">—</p></section>
+          <section class="detail-section"><span>OBJECTIU TÈCNIC</span><p id="point-objective">—</p></section>
+          <section class="detail-section"><span>QUÈ HEM DE DEMOSTRAR?</span><ul class="check-list" id="point-checks"></ul></section>
+        </div>
+        <div>
+          <section class="evidence-card"><span>EVIDÈNCIA D’EQUIP</span><p id="point-team-evidence">—</p></section>
+          <section class="evidence-card"><span>QUADERN DE BORD</span><p id="point-individual-evidence">—</p></section>
+          <p class="modal-hint">Els checks serveixen per comprovar si esteu preparats. La validació oficial sempre la fa el professor.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="team-modal" aria-labelledby="team-modal-title">
+    <div class="modal-card">
+      <header class="modal-header">
+        <div><p class="eyebrow">ESTAT DE L’EQUIP</p><h2 id="team-modal-title">—</h2></div>
+        <button class="close-button" type="button" data-close="team-modal" aria-label="Tanca">×</button>
+      </header>
+      <div class="team-modal-progress" id="team-modal-progress"></div>
+      <section class="current-state-card">
+        <span>PUNT ACTUAL</span>
+        <h3 id="team-current-point">—</h3>
+        <p id="team-current-status">—</p>
+      </section>
+      <section class="feedback-card" id="team-feedback-card" hidden>
+        <span>RETORN DEL CENTRE DE CONTROL</span>
+        <p id="team-feedback">—</p>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="validation-modal" aria-labelledby="validation-title">
+    <form class="modal-card validation-form" id="validation-form" novalidate>
+      <header class="modal-header">
+        <div><p class="eyebrow">CENTRE DE CONTROL</p><h2 id="validation-title">Sol·licita validació</h2></div>
+        <button class="close-button" type="button" data-close="validation-modal" aria-label="Tanca">×</button>
+      </header>
+
+      <label class="field-label" for="validation-team">1 · Selecciona el vostre equip</label>
+      <select class="field-control" id="validation-team" name="teamId" required></select>
+
+      <section class="validation-point" id="validation-point" aria-live="polite">
+        <span>2 · PUNT QUE ES VALIDARÀ</span>
+        <strong id="validation-point-title">Selecciona un equip</strong>
+        <p id="validation-point-status"></p>
+      </section>
+
+      <fieldset class="validation-checks" id="validation-checks" disabled>
+        <legend>3 · Confirmeu que podeu demostrar-ho</legend>
+        <div id="validation-check-list"></div>
+      </fieldset>
+
+      <label class="declaration-check">
+        <input type="checkbox" id="validation-declaration" required disabled>
+        <span>Qualsevol membre de l’equip pot explicar o demostrar el treball.</span>
+      </label>
+
+      <label class="field-label" for="validation-note">Observació opcional <small>(màxim 140 caràcters)</small></label>
+      <textarea class="field-control" id="validation-note" maxlength="140" rows="2" placeholder="Per exemple: el circuit de Tinkercad està obert a l’ordinador 12."></textarea>
+
+      <div class="form-message" id="validation-message" role="status" aria-live="polite"></div>
+      <button class="primary-button full-width" id="submit-validation" type="submit" disabled>Envia la sol·licitud</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="demo-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
