@@ -4,7 +4,7 @@
  */
 
 const ELNA = Object.freeze({
-  VERSION: '1.0.0',
+  VERSION: '1.1.0',
   SESSION_HOURS: 8,
   MAX_NOTE_LENGTH: 140,
   SHEETS: {
@@ -426,14 +426,17 @@ function requestValidation_(params) {
 
     const team = assertExists_('EQUIPS', 'id', teamId, 'equip');
     if (!toBoolean_(team.active)) throw new Error('Aquest equip no està actiu.');
-    assertExists_('PUNTS', 'id', pointId, 'punt de control');
+    const point = assertExists_('PUNTS', 'id', pointId, 'punt de control');
+    const phase = assertExists_('FASES', 'id', point.phaseId, 'fase');
+    const sector = assertExists_('SECTORS', 'id', phase.sectorId, 'sector');
+    if (sector.status !== 'active') throw new Error('Aquest sector no admet sol·licituds de validació.');
 
     const pending = readRows_('SOLLICITUDS').find(function (request) {
       return request.teamId === teamId && request.status === 'pending';
     });
     if (pending) throw new Error('L’equip ja té una sol·licitud pendent.');
 
-    const actionable = getActionablePoint_(teamId);
+    const actionable = getActionablePoint_(teamId, sector.id);
     if (!actionable || actionable.id !== pointId) throw new Error('Aquest no és el punt disponible de l’equip. Actualitza la pàgina.');
 
     const now = new Date().toISOString();
@@ -456,9 +459,9 @@ function requestValidation_(params) {
   });
 }
 
-function getActionablePoint_(teamId) {
-  const config = getConfigMap_();
-  const sectorId = config.CURRENT_SECTOR_ID || 'S01';
+function getActionablePoint_(teamId, sectorId) {
+  const sector = findById_('SECTORS', 'id', sectorId);
+  if (!sector || sector.status !== 'active') return null;
   const phases = readRows_('FASES').filter(function (phase) {
     return phase.sectorId === sectorId && phase.status !== 'hidden';
   });
@@ -472,15 +475,13 @@ function getActionablePoint_(teamId) {
     progress[row.pointId] = row.status;
   });
 
-  let previousValidated = true;
   for (let i = 0; i < points.length; i += 1) {
     const point = points[i];
     const explicit = progress[point.id];
     if (explicit === 'validated') continue;
-    if (explicit === 'requested') return null;
-    if (explicit === 'revision') return point;
-    if (point.status !== 'locked' && phasesById[point.phaseId].status !== 'locked' && previousValidated) return point;
-    previousValidated = false;
+    // La primera fita no validada condiciona les següents dins del seu sector.
+    if (explicit === 'requested' || point.status === 'locked' || phasesById[point.phaseId].status === 'locked') return null;
+    return point;
   }
   return null;
 }
