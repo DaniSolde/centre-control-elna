@@ -100,6 +100,97 @@ const admin = fs.readFileSync(path.join(root, 'backend/Admin.html'), 'utf8');
 assert(admin.includes("gas('adminLogin'"), 'El panell docent no connecta amb adminLogin');
 assert(admin.includes("adminResolveRequest"), 'El panell docent no resol sol·licituds');
 
+
+/* Regression: multiple active sectors, independent reference and progress. */
+const fixture = {
+  SECTORS: [
+    { id: 'S01', status: 'active' }, { id: 'S02', status: 'active' },
+    { id: 'S03', status: 'locked' }, { id: 'S04', status: 'completed' }
+  ],
+  FASES: ['S01', 'S02', 'S03', 'S04'].map(id => ({ id: id + '-FA', sectorId: id, status: 'active' })),
+  PUNTS: ['S01', 'S02', 'S03', 'S04'].flatMap(id => [1, 2].map(n => ({
+    id: id + '-PC0' + n, phaseId: id + '-FA', status: 'active', order: n
+  }))),
+  EQUIPS: [{ id: 'EQ01', active: true }, { id: 'EQ02', active: true }, { id: 'EQ03', active: true }],
+  PROGRES: [{ teamId: 'EQ01', pointId: 'S01-PC01', status: 'validated' }],
+  SOLLICITUDS: []
+};
+backendContext.readRows_ = name => fixture[name] || [];
+backendContext.getConfigMap_ = () => ({ CURRENT_SECTOR_ID: 'S01' });
+backendContext.withLock_ = fn => fn();
+backendContext.appendObject_ = (name, value) => fixture[name].push(value);
+backendContext.upsertProgress_ = (teamId, pointId, patch) => {
+  const record = fixture.PROGRES.find(row => row.teamId === teamId && row.pointId === pointId);
+  if (record) Object.assign(record, patch);
+  else fixture.PROGRES.push({ teamId, pointId, ...patch });
+};
+backendContext.log_ = () => {};
+
+const actionable = (team, sector) => backendContext.getActionablePoint_(team, sector)?.id;
+const request = (team, point, id) => backendContext.requestValidation_({
+  teamId: team, pointId: point, requestId: id, declaration: 'true'
+});
+const rejects = (fn, fragment) => {
+  try { fn(); } catch (error) { return error.message.includes(fragment); }
+  return false;
+};
+assert(actionable('EQ01', 'S01') === 'S01-PC02', 'Conserva el progrés S01');
+assert(actionable('EQ01', 'S02') === 'S02-PC01', 'S02 independent de la referència S01');
+assert(request('EQ01', 'S02-PC01', 'req1').status === 'pending', 'La validació S02 és acceptada');
+assert(request('EQ02', 'S01-PC01', 'req2').status === 'pending', 'Un altre equip pot validar S01 alhora');
+assert(request('EQ01', 'S02-PC01', 'req1').duplicate, 'La mateixa petició és idempotent');
+assert(rejects(() => request('EQ01', 'S01-PC02', 'req3'), 'pendent'), 'Una petició pendent per equip');
+assert(rejects(() => request('EQ03', 'S02-PC02', 'req4'), 'punt disponible'), 'No es poden saltar punts');
+assert(rejects(() => request('EQ03', 'S03-PC01', 'req5'), 'no admet'), 'El backend bloqueja S03');
+assert(rejects(() => request('EQ03', 'S04-PC01', 'req6'), 'no admet'), 'El sector completat és només consultable');
+fixture.FASES.find(p => p.id === 'S02-FA').status = 'locked';
+assert(rejects(() => request('EQ03', 'S02-PC01', 'req7'), 'punt disponible'), 'La fase bloquejada impedeix validar');
+fixture.FASES.find(p => p.id === 'S02-FA').status = 'active';
+fixture.PUNTS.find(p => p.id === 'S02-PC01').status = 'locked';
+assert(rejects(() => request('EQ03', 'S02-PC01', 'req8'), 'punt disponible'), 'El punt bloquejat impedeix validar');
+fixture.PUNTS.find(p => p.id === 'S02-PC01').status = 'active';
+
+const elements = {};
+const frontendContext = {
+  window: {},
+  document: {
+    addEventListener() {},
+    getElementById(id) { return elements[id] ||= { disabled: false, textContent: '', className: '' }; }
+  }
+};
+vm.createContext(frontendContext);
+const frontend = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+vm.runInContext(frontend.replace(/\}\)\(\);\s*$/, `
+  window.__test = {
+    initFixture(value) { state = value; viewedSectorId = null; selectedSectorId = null; renderAll = () => {}; setView = () => {}; },
+    currentSector, openSector, openReferenceSector, teamCurrentState, requestProblem, renderSectorInspector
+  };
+})();`), frontendContext);
+const ui = frontendContext.window.__test;
+const uiState = {
+  mission: { currentSectorId: 'S01' }, reference: { sectorId: 'S01' },
+  sectors: fixture.SECTORS, phases: fixture.FASES, points: fixture.PUNTS
+};
+ui.initFixture(uiState);
+assert(ui.currentSector().id === 'S01', 'Vista inicial de la referència');
+ui.renderSectorInspector(uiState.sectors[1]);
+assert(!elements['inspector-action'].disabled, 'S02 actiu es pot obrir des del mapa');
+elements['inspector-action'].onclick();
+assert(ui.currentSector().id === 'S02' && uiState.mission.currentSectorId === 'S01', 'Obrir S02 no canvia la referència');
+assert(ui.teamCurrentState({ progress: {} }, 'S02').point.id === 'S02-PC01', 'S02 mostra el seu propi primer punt');
+assert(!ui.requestProblem({ progress: {} }, ui.teamCurrentState({ progress: {} }, 'S02'), ui.currentSector()), 'El primer punt de S02 es pot sol·licitar');
+ui.renderSectorInspector(uiState.sectors[2]);
+assert(elements['inspector-action'].disabled, 'El mapa bloqueja S03');
+ui.renderSectorInspector(uiState.sectors[3]);
+assert(!elements['inspector-action'].disabled, 'El sector completat és consultable');
+elements['inspector-action'].onclick();
+assert(ui.requestProblem({ progress: {} }, ui.teamCurrentState({ progress: {} }, 'S04'), ui.currentSector()), 'No hi ha validació en un sector completat');
+ui.openReferenceSector();
+assert(ui.currentSector().id === 'S01', 'Torna a la referència docent');
+ui.openSector('S02');
+uiState.sectors[1].status = 'locked';
+assert(ui.currentSector().id === 'S01', 'Si el sector visualitzat es bloqueja, retorna a un sector accessible');
+
 if (errors.length) {
   console.error(errors.map(error => `✗ ${error}`).join('\n'));
   process.exit(1);
