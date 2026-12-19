@@ -4,7 +4,7 @@ Aplicació de seguiment de la Missió ELNA per a Tecnologia de 2n d’ESO.
 
 La solució separa clarament dues peces:
 
-- **Web pública a GitHub Pages:** mostra el sector actiu, la ruta general, el progrés dels equips i permet sol·licitar una validació.
+- **Web pública a GitHub Pages:** mostra els sectors actius, permet accedir-hi des del mapa, mostra la ruta i el progrés de cada sector i permet sol·licitar una validació.
 - **Google Sheets + Apps Script:** desa les dades, manté els estats entre dispositius i ofereix un panell docent protegit amb contrasenya.
 
 ## Prova immediata
@@ -48,9 +48,15 @@ centre-control-elna/
 - Sectors, fases, punts de control i checks creats a partir de dades: se’n poden afegir sense tocar la web.
 - Una sola sol·licitud pendent per equip.
 - Una sol·licitud **no valida res**: la decisió sempre és docent.
-- La referència general de la classe no modifica el progrés real dels equips.
+- La referència general de la classe determina el sector inicial, però no limita l’accés: poden coexistir diversos sectors actius. El mapa permet obrir els sectors actius i consultar els completats; els bloquejats no es poden obrir.
+- Cada equip avança pels punts de control del sector que està treballant. Les sol·licituds només són possibles si el sector és actiu i el punt està disponible.
+- El panell docent permet consultar i corregir el progrés de qualsevol sector sense modificar la referència general de la classe.
 - No es publiquen noms d’alumnes ni s’adjunten fitxers.
 - La contrasenya docent no es desa al repositori ni al full de càlcul.
 
 Consulta la guia completa abans de posar-la en producció.
+
+## Actualització 1.1: diversos sectors actius
+
+En una instal·lació existent cal actualitzar `app.js` i `index.html` a GitHub Pages, substituir `backend/Code.gs` i `backend/Admin.html` en el projecte original d’Apps Script i editar la implementació web existent per publicar una versió nova. No cal executar `setupELNA`, modificar cap capçalera ni crear un altre full. Es mantenen les dades, la contrasenya i els registres existents. Cada sector es pot activar independentment des de Contingut, i les fases i els punts es continuen obrint amb els seus estats habituals.
 
