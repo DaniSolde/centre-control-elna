@@ -57,7 +57,7 @@
         <div class="panel-heading"><div><p class="eyebrow">RITME DE LA CLASSE</p><h2>Referència i progrés</h2></div><p>La referència general i l’estat real dels equips són independents.</p></div>
         <div class="two-col">
           <form class="card" id="reference-form"><h3>Punt de referència de la classe</h3><label class="field"><span>Sector</span><select class="control" id="reference-sector"></select></label><label class="field"><span>Fase</span><select class="control" id="reference-phase"></select></label><label class="field"><span>Punt de control</span><select class="control" id="reference-point"></select></label><button class="primary full" type="submit">Publica la referència</button></form>
-          <form class="card" id="progress-form"><h3>Correcció manual d’un equip</h3><div class="form-grid"><label class="field"><span>Equip</span><select class="control" id="progress-team"></select></label><label class="field"><span>Punt</span><select class="control" id="progress-point"></select></label><label class="field"><span>Estat</span><select class="control" id="progress-status"><option value="">Sense estat</option><option value="validated">Validat</option><option value="revision">Cal revisar</option></select></label><label class="field wide"><span>Retorn si cal revisar</span><textarea class="control" id="progress-feedback" maxlength="500"></textarea></label></div><button class="primary" type="submit">Desa el canvi</button><p class="helper">“Sense estat” elimina l’estat oficial del punt sense esborrar cap fila del registre.</p></form>
+          <form class="card" id="progress-form"><h3>Consulta i correcció del progrés</h3><label class="field"><span>Sector del progrés i de la graella</span><select class="control" id="progress-sector"></select></label><p class="helper">Canviar aquest selector no modifica la referència general de la classe.</p><div class="form-grid"><label class="field"><span>Equip</span><select class="control" id="progress-team"></select></label><label class="field"><span>Punt</span><select class="control" id="progress-point"></select></label><label class="field"><span>Estat</span><select class="control" id="progress-status"><option value="">Sense estat</option><option value="validated">Validat</option><option value="revision">Cal revisar</option></select></label><label class="field wide"><span>Retorn si cal revisar</span><textarea class="control" id="progress-feedback" maxlength="500"></textarea></label></div><button class="primary" type="submit">Desa el canvi</button><p class="helper">“Sense estat” elimina l’estat oficial del punt sense esborrar cap fila del registre.</p></form>
         </div>
         <div class="matrix-wrap" style="margin-top:14px"><table class="matrix" id="progress-matrix"></table></div>
       </section>
@@ -104,7 +104,7 @@
     }
     function renderAll(){renderStats();renderRequests();renderProgress();renderTeams();renderContent();byId('updated').textContent='Actualitzat '+new Intl.DateTimeFormat('ca-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(data.generatedAt))}
     function teamName(id){return (data.allTeams.find(x=>x.id===id)||{}).name||id}
-    function pointName(id){const p=data.allPoints.find(x=>x.id===id);return p?`${p.code} · ${p.title}`:id}
+    function pointName(id){const p=data.allPoints.find(x=>x.id===id);if(!p)return id;const phase=data.allPhases.find(x=>x.id===p.phaseId);const sector=data.allSectors.find(x=>x.id===phase?.sectorId);return `${sector?`Sector ${sector.code} · `:""}${p.code} · ${p.title}`}
     function statusText(value){return ({pending:'Pendent',resolved:'Resolta',validated:'Validat',revision:'Cal revisar',dismissed:'Descartada',requested:'Sol·licitada',active:'Actiu',locked:'Bloquejat',completed:'Completat',hidden:'Ocult'})[value]||value||'Sense estat'}
 
     function renderStats(){
@@ -123,8 +123,12 @@
       fillSelect('reference-sector',data.allSectors,data.reference.sectorId,x=>`${x.code} · ${x.title}`);
       updateReferencePhaseOptions(false);
       fillSelect('progress-team',data.allTeams.filter(t=>String(t.active)==='true'||t.active===true),byId('progress-team').value,x=>x.name);
-      const currentSector=data.mission.currentSectorId;
-      const phaseIds=data.allPhases.filter(p=>p.sectorId===currentSector).map(p=>p.id);
+      fillSelect('progress-sector',data.allSectors,byId('progress-sector').value||data.reference.sectorId,x=>`${x.code} · ${x.title} (${statusText(x.status)})`);
+      updateProgressSector();
+    }
+    function updateProgressSector(){
+      const sectorId=byId('progress-sector').value;
+      const phaseIds=data.allPhases.filter(p=>p.sectorId===sectorId).map(p=>p.id);
       fillSelect('progress-point',data.allPoints.filter(p=>phaseIds.includes(p.phaseId)).sort(sortOrder),byId('progress-point').value,x=>`${x.code} · ${x.title}`);
       renderMatrix();
     }
@@ -139,14 +143,15 @@
     }
     function fillSelect(id,items,selected,label){const node=byId(id);node.innerHTML=items.map(item=>`<option value="${h(item.id)}">${h(label(item))}</option>`).join('');if(items.some(x=>x.id===selected))node.value=selected}
     function publicTeam(id){return data.teams.find(t=>t.id===id)||{progress:{}}}
-    function inferStates(team,points){const output=[];for(const point of points){const explicit=(team.progress||{})[point.id]?.status;const phase=data.allPhases.find(x=>x.id===point.phaseId);let status='locked';if(['validated','requested','revision'].includes(explicit))status=explicit;else if(point.status!=='locked'&&phase?.status!=='locked'&&output.every(x=>x.status==='validated'))status='available';output.push({point,status})}return output}
+    function inferStates(team,points,sector){const output=[];for(const point of points){const explicit=(team.progress||{})[point.id]?.status;const phase=data.allPhases.find(x=>x.id===point.phaseId);let status='locked';if(['validated','requested','revision'].includes(explicit))status=explicit;else if(sector?.status==='active'&&point.status!=='locked'&&phase?.status!=='locked'&&output.every(x=>x.status==='validated'))status='available';output.push({point,status})}return output}
     function renderMatrix(){
-      const currentSector=data.mission.currentSectorId;
-      const phaseIds=data.allPhases.filter(p=>p.sectorId===currentSector&&p.status!=='hidden').map(p=>p.id);
+      const sectorId=byId('progress-sector').value;
+      const sector=data.allSectors.find(x=>x.id===sectorId);
+      const phaseIds=data.allPhases.filter(p=>p.sectorId===sectorId&&p.status!=='hidden').map(p=>p.id);
       const points=data.allPoints.filter(p=>phaseIds.includes(p.phaseId)&&p.status!=='hidden').sort(sortOrder);
       const teams=data.allTeams.filter(t=>String(t.active)==='true'||t.active===true).sort(sortOrder);
       const head=`<thead><tr><th>Equip</th>${points.map(p=>`<th title="${h(p.title)}">${h(p.code)}</th>`).join('')}</tr></thead>`;
-      const body=teams.map(team=>{const states=inferStates(publicTeam(team.id),points);return `<tr><td>${h(team.name)}</td>${states.map(s=>`<td><button class="${h(s.status)}" data-matrix-team="${h(team.id)}" data-matrix-point="${h(s.point.id)}" title="${h(statusText(s.status))}">${h(({validated:'✓',requested:'…',revision:'!',available:'→',locked:'·'})[s.status]||'·')}</button></td>`).join('')}</tr>`}).join('');
+      const body=teams.map(team=>{const states=inferStates(publicTeam(team.id),points,sector);return `<tr><td>${h(team.name)}</td>${states.map(s=>`<td><button class="${h(s.status)}" data-matrix-team="${h(team.id)}" data-matrix-point="${h(s.point.id)}" title="${h(statusText(s.status))}">${h(({validated:'✓',requested:'…',revision:'!',available:'→',locked:'·'})[s.status]||'·')}</button></td>`).join('')}</tr>`}).join('');
       byId('progress-matrix').innerHTML=head+`<tbody>${body}</tbody>`;
     }
 
@@ -187,7 +192,8 @@
       byId('request-list').addEventListener('click',event=>{const button=event.target.closest('[data-resolve]');if(!button)return;const decision=button.dataset.resolve;if(decision==='dismissed'&&!confirm('Vols descartar aquesta sol·licitud sense validar-la?'))return;const feedback=byId(`feedback-${button.dataset.request}`)?.value||'';mutate('adminResolveRequest',button.dataset.request,decision,feedback)});
       byId('reference-sector').addEventListener('change',()=>updateReferencePhaseOptions(false));byId('reference-phase').addEventListener('change',()=>updateReferencePointOptions(false));
       byId('reference-form').addEventListener('submit',event=>{event.preventDefault();mutate('adminSetReference',byId('reference-sector').value,byId('reference-phase').value,byId('reference-point').value)});
-      byId('progress-form').addEventListener('submit',event=>{event.preventDefault();mutate('adminSetProgress',byId('progress-team').value,byId('progress-point').value,byId('progress-status').value,byId('progress-feedback').value)});
+      byId('progress-sector').addEventListener('change',updateProgressSector);
+      byId('progress-form').addEventListener('submit',event=>{event.preventDefault();if(!byId('progress-point').value){toast('Selecciona un sector amb punts de control.',true);return;}mutate('adminSetProgress',byId('progress-team').value,byId('progress-point').value,byId('progress-status').value,byId('progress-feedback').value)});
       byId('progress-matrix').addEventListener('click',event=>{const button=event.target.closest('[data-matrix-team]');if(!button)return;byId('progress-team').value=button.dataset.matrixTeam;byId('progress-point').value=button.dataset.matrixPoint;byId('progress-form').scrollIntoView({behavior:'smooth',block:'center'})});
       byId('team-list').addEventListener('click',event=>{const item=event.target.closest('[data-team]');if(item)editTeam(item.dataset.team)});byId('new-team').addEventListener('click',newTeam);
       byId('team-form').addEventListener('submit',event=>{event.preventDefault();mutate('adminSaveTeam',{id:byId('team-id').value,name:byId('team-name').value,color:byId('team-color').value,icon:byId('team-icon').value,order:byId('team-order').value,active:byId('team-active').value==='true'})});
