@@ -13,13 +13,13 @@
   <a class="skip-link" href="#main-content">Salta al contingut</a>
 
   <header class="topbar">
-    <button class="brand" id="brand-home" type="button" aria-label="Obre el sector actiu">
+    <button class="brand" id="brand-home" type="button" aria-label="Obre el sector de referència">
       <span class="brand-mark" aria-hidden="true">E</span>
       <span class="brand-copy"><small>CENTRE DE CONTROL</small><strong>MISSIÓ ELNA</strong></span>
     </button>
 
     <nav class="primary-nav" aria-label="Navegació principal">
-      <button class="nav-button is-active" type="button" data-view="sector">Sector actiu</button>
+      <button class="nav-button is-active" type="button" data-view="sector">Sector obert</button>
       <button class="nav-button" type="button" data-view="mission">Mapa de la missió</button>
     </nav>
 
@@ -35,7 +35,7 @@
         <div class="sector-hero-image" aria-hidden="true"></div>
         <div class="sector-hero-overlay" aria-hidden="true"></div>
         <div class="sector-hero-content">
-          <p class="eyebrow" id="active-sector-code">SECTOR ACTIU 01</p>
+          <p class="eyebrow" id="active-sector-code">SECTOR 01 · ACTIU</p>
           <h1 id="sector-title">Distribució d’energia</h1>
           <p id="sector-summary">Cal certificar el bus de 5 V, la llum de la cambra de mostres i la balisa d’estat.</p>
         </div>
@@ -51,7 +51,7 @@
           <div class="section-heading compact">
             <div>
               <p class="eyebrow">RUTA DEL SECTOR</p>
-              <h2 id="route-title">En quin punt hauríem d’estar?</h2>
+              <h2 id="route-title">Punts de control del sector</h2>
             </div>
             <p class="section-note">La ruta és comuna. El progrés real de cada equip apareix a sota.</p>
           </div>
@@ -102,7 +102,7 @@
           <h1 id="mission-title">Missió ELNA</h1>
           <p id="mission-briefing">ELNA és una estació robòtica autònoma enviada a Mart per estudiar, provar i validar tecnologia abans de futures missions.</p>
         </div>
-        <button class="primary-button" type="button" data-view="sector">Obre el sector actiu <span aria-hidden="true">→</span></button>
+        <button class="primary-button" type="button" id="open-reference-sector">Obre el sector de referència <span aria-hidden="true">→</span></button>
       </div>
 
       <div class="mission-layout">
@@ -132,7 +132,7 @@
             <span>OBJECTIU</span>
             <strong id="inspector-objective">—</strong>
           </div>
-          <button class="primary-button full-width" id="inspector-action" type="button">Accedeix al sector actiu</button>
+          <button class="primary-button full-width" id="inspector-action" type="button">Accedeix al sector</button>
         </aside>
       </div>
     </section>
@@ -221,6 +221,6 @@
 
   <script src="config.js"></script>
   <script src="demo-data.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
