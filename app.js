@@ -19,7 +19,8 @@
   };
 
   let state = null;
-  let selectedSectorId = null;
+  let selectedSectorId = null; // Sector seleccionat al mapa.
+  let viewedSectorId = null; // Sector obert per aquest navegador, independent de la referència docent.
   let toastTimer = null;
   let refreshTimer = null;
 
@@ -80,6 +81,7 @@
   }
 
   async function fetchPublicState(options = {}) {
+    const previousSectorId = currentSector()?.id;
     const isManual = Boolean(options.manual);
     if (isManual) $("refresh-data").classList.add("is-loading");
     setConnection("", "CONNECTANT");
@@ -97,7 +99,14 @@
         setConnection("online", "EN LÍNIA");
       }
 
-      selectedSectorId ||= state.mission?.currentSectorId;
+      if (!canOpenSector(state.sectors?.find((sector) => sector.id === viewedSectorId))) viewedSectorId = null;
+      if (!state.sectors?.some((sector) => sector.id === selectedSectorId && visible(sector))) {
+        selectedSectorId = currentSector()?.id || null;
+      }
+      if (previousSectorId && previousSectorId !== currentSector()?.id && $("validation-modal").open) {
+        closeDialog($("validation-modal"));
+        showToast("El sector ha canviat. Obre de nou la sol·licitud de validació.");
+      }
       renderAll();
       return state;
     } catch (error) {
@@ -110,8 +119,40 @@
     }
   }
 
+  function canOpenSector(sector) {
+    return visible(sector) && ["active", "completed"].includes(sector.status);
+  }
+
   function currentSector() {
-    return state?.sectors?.find((sector) => sector.id === state.mission?.currentSectorId) || state?.sectors?.[0];
+    const sectors = state?.sectors || [];
+    return sectors.find((sector) => sector.id === viewedSectorId && canOpenSector(sector))
+      || sectors.find((sector) => sector.id === state?.mission?.currentSectorId && canOpenSector(sector))
+      || sectors.find((sector) => sector.status === "active" && canOpenSector(sector))
+      || sectors.find(canOpenSector) || null;
+  }
+
+  function openSector(sectorId) {
+    const sector = state?.sectors?.find((item) => item.id === sectorId);
+    if (!canOpenSector(sector)) return false;
+    viewedSectorId = sectorId;
+    selectedSectorId = sectorId;
+    renderAll();
+    setView("sector");
+    return true;
+  }
+
+  function openReferenceSector() {
+    viewedSectorId = null;
+    selectedSectorId = currentSector()?.id || null;
+    renderAll();
+    setView("sector");
+  }
+
+  function pointIsOpen(point, sectorId) {
+    const sector = state?.sectors?.find((item) => item.id === sectorId);
+    const phase = state?.phases?.find((item) => item.id === point?.phaseId);
+    return sector?.status === "active" && phase?.sectorId === sectorId
+      && visible(phase) && phase.status !== "locked" && visible(point) && point.status !== "locked";
   }
 
   function sectorPhases(sectorId) {
@@ -130,12 +171,11 @@
 
     points.forEach((point, index) => {
       const explicit = progress[point.id]?.status;
-      const phase = state.phases?.find((item) => item.id === point.phaseId);
       let status = "locked";
 
       if (["validated", "requested", "revision"].includes(explicit)) {
         status = explicit;
-      } else if (point.status !== "locked" && phase?.status !== "locked") {
+      } else if (pointIsOpen(point, sectorId)) {
         const previousValidated = results.slice(0, index).every((entry) => entry.status === "validated");
         status = previousValidated ? "available" : "locked";
       }
@@ -148,29 +188,34 @@
 
   function teamCurrentState(team, sectorId) {
     const entries = getTeamPointStates(team, sectorId);
-    const actionable = entries.find((entry) => ["revision", "requested", "available"].includes(entry.status));
-    if (actionable) return actionable;
-    const lastValidated = [...entries].reverse().find((entry) => entry.status === "validated");
-    if (lastValidated && entries.every((entry) => entry.status === "validated")) {
-      return Object.assign({}, lastValidated, { sectorComplete: true });
-    }
-    return entries.find((entry) => entry.status !== "validated") || lastValidated || null;
+    const firstUnvalidated = entries.find((entry) => entry.status !== "validated");
+    if (firstUnvalidated) return firstUnvalidated;
+    const lastValidated = entries[entries.length - 1];
+    return lastValidated ? Object.assign({}, lastValidated, { sectorComplete: true }) : null;
   }
 
   function renderAll() {
     if (!state) return;
-    renderSectorHeader();
-    renderPhases();
-    renderTeams();
+    const sector = currentSector();
+    if (sector) {
+      renderSectorHeader();
+      renderPhases();
+      renderTeams();
+      const validationButton = $("open-validation");
+      validationButton.disabled = sector.status !== "active";
+      validationButton.closest(".validation-cta").hidden = sector.status !== "active";
+      renderValidationTeamOptions();
+    } else {
+      setView("mission");
+    }
     renderMissionMap();
-    renderValidationTeamOptions();
     renderTimestamp();
   }
 
   function renderSectorHeader() {
     const sector = currentSector();
     if (!sector) return;
-    $("active-sector-code").textContent = `SECTOR ACTIU ${sector.code}`;
+    $("active-sector-code").textContent = `SECTOR ${sector.code} · ${(STATUS_LABELS[sector.status] || sector.status).toUpperCase()}`;
     $("sector-title").textContent = sector.title;
     $("sector-summary").textContent = sector.summary;
     $("mission-title").textContent = state.mission?.title || "Missió ELNA";
@@ -179,7 +224,9 @@
     const referencePoint = state.points?.find((point) => point.id === state.reference?.pointId);
     const referencePhase = state.phases?.find((phase) => phase.id === state.reference?.phaseId);
     $("reference-title").textContent = referencePoint ? `${referencePoint.code} · ${referencePoint.title}` : "Encara no definit";
-    $("reference-phase").textContent = referencePhase ? `Fase ${referencePhase.code} · ${referencePhase.title}` : "El docent encara no ha establert la referència";
+    const referenceSector = state.sectors?.find((item) => item.id === state.reference?.sectorId);
+    const referencePrefix = referenceSector && referenceSector.id !== sector.id ? `Sector ${referenceSector.code} · ` : "";
+    $("reference-phase").textContent = referencePhase ? `${referencePrefix}Fase ${referencePhase.code} · ${referencePhase.title}` : "El docent encara no ha establert la referència";
   }
 
   function renderPhases() {
@@ -335,10 +382,11 @@
     pill.textContent = (STATUS_LABELS[sector.status] || sector.status).toUpperCase();
 
     const action = $("inspector-action");
-    const isCurrent = sector.id === state.mission?.currentSectorId;
-    action.disabled = !isCurrent;
-    action.textContent = isCurrent ? "Accedeix al sector actiu" : sector.status === "completed" ? "Sector ja completat" : "Sector encara bloquejat";
-    action.onclick = isCurrent ? () => setView("sector") : null;
+    const canOpen = canOpenSector(sector);
+    action.disabled = !canOpen;
+    action.textContent = sector.status === "completed" ? "Consulta el sector completat"
+      : canOpen ? "Accedeix al sector" : "Sector encara bloquejat";
+    action.onclick = canOpen ? () => openSector(sector.id) : null;
   }
 
   function renderTimestamp() {
@@ -382,7 +430,7 @@
       progress.appendChild(step);
     });
 
-    $("team-current-point").textContent = current?.sectorComplete ? "Sector 01 certificat" : (current ? `${current.point.code} · ${current.point.title}` : "Cap punt disponible");
+    $("team-current-point").textContent = current?.sectorComplete ? `Sector ${sector.code} certificat` : (current ? `${current.point.code} · ${current.point.title}` : "Cap punt disponible");
     $("team-current-status").textContent = current?.sectorComplete ? "Tots els punts de control han estat validats." : (STATUS_LABELS[current?.status] || "Sense dades");
     const feedback = current?.record?.feedback;
     $("team-feedback-card").hidden = !feedback;
@@ -409,6 +457,9 @@
   }
 
   function openValidationModal(teamId = "") {
+    const sector = currentSector();
+    if (sector?.status !== "active") return;
+    viewedSectorId = sector.id;
     const form = $("validation-form");
     form.reset();
     $("validation-message").textContent = "";
@@ -419,14 +470,28 @@
   }
 
   function validationSelection() {
-    const team = state.teams?.find((item) => item.id === $("validation-team").value);
-    if (!team) return { team: null, entry: null };
-    return { team, entry: teamCurrentState(team, currentSector().id) };
+    const team = state?.teams?.find((item) => item.id === $("validation-team").value && item.active !== false);
+    const sector = currentSector();
+    if (!team || !sector) return { team: null, entry: null, sector };
+    return { team, entry: teamCurrentState(team, sector.id), sector };
+  }
+
+  function requestProblem(team, entry, sector) {
+    if (sector?.status !== "active") return "Aquest sector no admet sol·licituds de validació.";
+    if (!team || !entry) return "L’equip no té cap punt disponible.";
+    if (entry.sectorComplete) return "No cal enviar cap altra sol·licitud.";
+    if (Object.values(team.progress || {}).some((record) => record?.status === "requested")) {
+      return "Aquest equip ja té una sol·licitud pendent. Espera la validació del docent.";
+    }
+    if (!["available", "revision"].includes(entry.status) || !pointIsOpen(entry.point, sector.id)) {
+      return "Aquest punt encara no està disponible.";
+    }
+    return "";
   }
 
   function updateValidationForm() {
     if (!state) return;
-    const { team, entry } = validationSelection();
+    const { team, entry, sector } = validationSelection();
     const checksFieldset = $("validation-checks");
     const declaration = $("validation-declaration");
     const submit = $("submit-validation");
@@ -443,17 +508,12 @@
     }
 
     $("validation-point-title").textContent = entry.sectorComplete ? "Sector ja certificat" : `${entry.point.code} · ${entry.point.title}`;
-    $("validation-point-status").textContent = entry.sectorComplete
-      ? "No cal enviar cap altra sol·licitud."
-      : entry.status === "requested"
-        ? "Ja hi ha una sol·licitud pendent per a aquest equip."
-        : entry.status === "locked"
-          ? "Aquest punt encara no està disponible."
-          : entry.status === "revision"
-            ? "Podeu tornar a demanar la validació quan hàgiu aplicat el retorn."
-            : "El docent rebrà la sol·licitud i decidirà si valida el punt.";
+    const problem = requestProblem(team, entry, sector);
+    $("validation-point-status").textContent = problem || (entry.status === "revision"
+      ? "Podeu tornar a demanar la validació quan hàgiu aplicat el retorn."
+      : "El docent rebrà la sol·licitud i decidirà si valida el punt.");
 
-    const canRequest = !entry.sectorComplete && ["available", "revision"].includes(entry.status);
+    const canRequest = !problem;
     (entry.point?.checks || []).forEach((check, index) => {
       const label = document.createElement("label");
       label.className = "validation-check-row";
@@ -476,9 +536,9 @@
   }
 
   function updateSubmitState() {
-    const { entry } = validationSelection();
+    const { team, entry, sector } = validationSelection();
     const checks = [...document.querySelectorAll("#validation-check-list input")];
-    const ready = entry && ["available", "revision"].includes(entry.status)
+    const ready = !requestProblem(team, entry, sector)
       && checks.length > 0
       && checks.every((input) => input.checked)
       && $("validation-declaration").checked;
@@ -487,11 +547,12 @@
 
   async function submitValidation(event) {
     event.preventDefault();
-    const { team, entry } = validationSelection();
+    const { team, entry, sector } = validationSelection();
     const message = $("validation-message");
     const button = $("submit-validation");
-    if (!team || !entry || !["available", "revision"].includes(entry.status)) {
-      message.textContent = "Aquest equip no té cap punt disponible per sol·licitar.";
+    const problem = requestProblem(team, entry, sector);
+    if (problem) {
+      message.textContent = problem;
       message.className = "form-message error";
       return;
     }
@@ -572,7 +633,7 @@
   }
 
   function setView(viewName) {
-    const next = viewName === "mission" ? "mission" : "sector";
+    const next = viewName === "mission" || (state && !currentSector()) ? "mission" : "sector";
     document.querySelectorAll(".app-view").forEach((view) => {
       const active = view.id === `${next}-view`;
       view.hidden = !active;
@@ -610,7 +671,8 @@
 
   function bindEvents() {
     document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
-    $("brand-home").addEventListener("click", () => setView("sector"));
+    $("brand-home").addEventListener("click", openReferenceSector);
+    $("open-reference-sector").addEventListener("click", openReferenceSector);
     $("refresh-data").addEventListener("click", () => fetchPublicState({ manual: true }).catch(() => {}));
     $("open-validation").addEventListener("click", () => openValidationModal());
     $("validation-team").addEventListener("change", updateValidationForm);
@@ -641,16 +703,18 @@
     register({
       name: "get_elna_public_state",
       title: "Consulta l’estat públic d’ELNA",
-      description: "Retorna el sector actiu, el punt de referència i el progrés públic dels equips.",
+      description: "Retorna el sector obert en aquest navegador, el punt de referència i el progrés públic dels equips.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       annotations: { readOnlyHint: true, untrustedContentHint: true },
       async execute() {
         await fetchPublicState();
         return {
           sector: currentSector()?.title || null,
+          sectorId: currentSector()?.id || null,
+          referenceSectorId: state.reference?.sectorId || null,
           referencePointId: state.reference?.pointId || null,
           teams: (state.teams || []).filter((team) => team.active !== false).map((team) => {
-            const current = teamCurrentState(team, currentSector().id);
+            const current = currentSector() ? teamCurrentState(team, currentSector().id) : null;
             return { id: team.id, name: team.name, pointId: current?.point?.id || null, status: current?.sectorComplete ? "completed" : current?.status || null };
           })
         };
@@ -678,8 +742,10 @@
         if (input.confirmChecks !== true || input.confirmAnyMember !== true) throw new Error("Cal confirmar els checks i la declaració d’equip.");
         const team = state.teams?.find((item) => item.id === input.teamId && item.active !== false);
         if (!team) throw new Error("No s’ha trobat l’equip indicat.");
-        const entry = teamCurrentState(team, currentSector().id);
-        if (!entry || !["available", "revision"].includes(entry.status)) throw new Error("L’equip no té cap punt disponible per sol·licitar.");
+        const sector = currentSector();
+        const entry = sector ? teamCurrentState(team, sector.id) : null;
+        const problem = requestProblem(team, entry, sector);
+        if (problem) throw new Error(problem);
 
         const payload = {
           action: "requestValidation",
